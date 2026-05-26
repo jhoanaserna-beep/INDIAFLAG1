@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Design the Flag of India - EFL Game</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0f4f8;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            color: #333;
+        }
+
+        h1 {
+            color: #1a365d;
+            margin-bottom: 5px;
+            text-align: center;
+        }
+
+        p.instructions {
+            font-size: 1.1rem;
+            color: #4a5568;
+            text-align: center;
+            max-width: 700px;
+            margin-bottom: 30px;
+        }
+
+        /* 3-Column Layout: Left (Colors) | Middle (Flag) | Right (Pictures) */
+        .game-container {
+            display: grid;
+            grid-template-columns: 180px 1fr 180px;
+            gap: 30px;
+            max-width: 1100px;
+            width: 100%;
+            align-items: center;
+        }
+
+        @media (max-width: 900px) {
+            .game-container {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+            .side-panel {
+                order: 2;
+            }
+            .workspace {
+                order: 1;
+            }
+        }
+
+        /* Side Panels styling */
+        .side-panel {
+            background: white;
+            padding: 15px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.08);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .section-title {
+            font-weight: bold;
+            font-size: 0.95rem;
+            margin-bottom: 15px;
+            color: #2d3748;
+            text-align: center;
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 5px;
+            width: 100%;
+        }
+
+        /* Color Options */
+        .color-palette {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .color-item {
+            width: 60px;
+            height: 60px;
+            border-radius: 10px;
+            cursor: grab;
+            border: 2px solid #cbd5e0;
+            transition: transform 0.2s;
+            box-sizing: border-box;
+        }
+
+        .color-item:hover {
+            transform: scale(1.08);
+        }
+
+        /* Emblem Options */
+        .emblem-palette {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .emblem-item {
+            width: 75px;
+            height: 75px;
+            border: 2px solid #cbd5e0;
+            border-radius: 10px;
+            cursor: grab;
+            background-color: #f7fafc;
+            object-fit: contain;
+            padding: 4px;
+            box-sizing: border-box;
+            transition: transform 0.2s;
+        }
+
+        .emblem-item:hover {
+            transform: scale(1.08);
+        }
+
+        /* Middle Workspace (The Flag) */
+        .workspace {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .flag-outline {
+            width: 510px;
+            height: 340px;
+            border: 6px solid #2d3748;
+            border-radius: 8px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            background-color: #fff;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.15);
+        }
+
+        .stripe {
+            flex: 1;
+            width: 100%;
+            transition: background-color 0.4s;
+            position: relative;
+            box-sizing: border-box;
+        }
+
+        .stripe:not(:last-child) {
+            border-bottom: 2px dashed #cbd5e0;
+        }
+
+        .middle-stripe {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Transparent target center zone with no text instructions */
+        .emblem-drop-zone {
+            width: 100px;
+            height: 100px;
+            border: 2px dashed transparent;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: absolute;
+            z-index: 10;
+            box-sizing: border-box;
+            transition: background-color 0.3s;
+        }
+
+        .emblem-drop-zone img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        /* Action Buttons and Feedback Layout */
+        .controls {
+            margin-top: 25px;
+            display: flex;
+            gap: 15px;
+        }
+
+        button {
+            background-color: #3182ce;
+            color: white;
+            border: none;
+            padding: 12px 28px;
+            font-size: 1rem;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        button:hover {
+            background-color: #2b6cb0;
+        }
+
+        button.reset-btn {
+            background-color: #e53e3e;
+        }
+
+        button.reset-btn:hover {
+            background-color: #c53030;
+        }
+
+        #feedback {
+            margin-top: 20px;
+            font-size: 1.3rem;
+            font-weight: bold;
+            min-height: 35px;
+            text-align: center;
+        }
+
+        .success { color: #38a169; }
+        .error { color: #e53e3e; }
+    </style>
+</head>
+<body>
+
+    <h1>Create the Flag of India! 🇮🇳</h1>
+    <p class="instructions">
+        Drag colors from the left side to the stripes. Drag the correct picture choice from the right side to the exact middle!
+    </p>
+
+    <div class="game-container">
+        
+        <div class="side-panel">
+            <div class="section-title">1. Drag Colors</div>
+            <div class="color-palette">
+                <div class="color-item" draggable="true" data-type="color" data-value="#FF9933" style="background-color: #FF9933;" title="Orange"></div>
+                <div class="color-item" draggable="true" data-type="color" data-value="#FFFFFF" style="background-color: #FFFFFF;" title="White"></div>
+                <div class="color-item" draggable="true" data-type="color" data-value="#138808" style="background-color: #138808;" title="Green"></div>
+                <div class="color-item" draggable="true" data-type="color" data-value="#E53E3E" style="background-color: #E53E3E;" title="Red"></div>
+                <div class="color-item" draggable="true" data-type="color" data-value="#3182CE" style="background-color: #3182CE;" title="Blue"></div>
+                <div class="color-item" draggable="true" data-type="color" data-value="#D69E2E" style="background-color: #D69E2E;" title="Yellow"></div>
+            </div>
+        </div>
+
+        <div class="workspace">
+            <div class="flag-outline" id="flagBoard">
+                <div class="stripe" id="stripe1" data-expected="#FF9933"></div>
+                <div class="stripe middle-stripe" id="stripe2" data-expected="#FFFFFF">
+                    <div class="emblem-drop-zone" id="centerZone"></div>
+                </div>
+                <div class="stripe" id="stripe3" data-expected="#138808"></div>
+            </div>
+
+            <div class="controls">
+                <button onclick="checkAnswers()">Check Answer!</button>
+                <button class="reset-btn" onclick="resetGame()">Reset</button>
+            </div>
+            
+            <div id="feedback"></div>
+        </div>
+
+        <div class="side-panel">
+            <div class="section-title">2. Drag Picture</div>
+            <div class="emblem-palette">
+                <img src="https://ik.imagekit.io/bdafaeksy/Screenshot%202026-05-19%20163818.png" draggable="true" data-type="emblem" data-id="w1" class="emblem-item" alt="Choice 1">
+                <img src="https://ik.imagekit.io/bdafaeksy/Screenshot%202026-05-19%20163802.png" draggable="true" data-type="emblem" data-id="w2" class="emblem-item" alt="Choice 2">
+                <img src="https://ik.imagekit.io/bdafaeksy/Screenshot%202026-05-19%20163836.png" draggable="true" data-type="emblem" data-id="w3" class="emblem-item" alt="Choice 3">
+                <img src="https://ik.imagekit.io/bdafaeksy/Screenshot%202026-05-19%20163915.png" draggable="true" data-type="emblem" data-id="w4" class="emblem-item" alt="Choice 4">
+                <img src="https://ik.imagekit.io/bdafaeksy/Screenshot%202026-05-19%20163550.png" draggable="true" data-type="emblem" data-id="correct" class="emblem-item" alt="Correct Answer">
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        let draggedElement = null;
+        const feedback = document.getElementById('feedback');
+
+        // Function to synthesize a "wrong/error" buzzer sound natively
+        function playWrongSound() {
+            try {
+                const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                
+                // Play two consecutive low oscillator frequencies to mimic a classic buzzer
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(130, audioCtx.currentTime); // Low buzz freq
+                
+                gain.gain.setValueAtTime(0.2, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.4); // fade out over 0.4s
+                
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.4);
+            } catch (e) {
+                console.log("Audio not supported or blocked by browser policy until user click interaction.");
+            }
+        }
+
+        // Setup drag start and end states
+        const dragItems = document.querySelectorAll('[draggable="true"]');
+        dragItems.forEach(item => {
+            item.addEventListener('dragstart', function(e) {
+                draggedElement = this;
+                e.dataTransfer.setData('text/plain', ''); 
+                this.style.opacity = '0.5';
+            });
+
+            item.addEventListener('dragend', function() {
+                this.style.opacity = '1';
+                draggedElement = null;
+            });
+        });
+
+        // Setup dropping colors on the stripes
+        const stripes = document.querySelectorAll('.stripe');
+        stripes.forEach(stripe => {
+            stripe.addEventListener('dragover', function(e) {
+                if (draggedElement && draggedElement.getAttribute('data-type') === 'color') {
+                    e.preventDefault();
+                }
+            });
+
+            stripe.addEventListener('drop', function(e) {
+                e.preventDefault();
+                if (draggedElement && draggedElement.getAttribute('data-type') === 'color') {
+                    const colorValue = draggedElement.getAttribute('data-value');
+                    const expectedColor = this.getAttribute('data-expected');
+                    
+                    if (colorValue === expectedColor) {
+                        // Correct color matched
+                        this.style.backgroundColor = colorValue;
+                        this.setAttribute('data-current-color', colorValue);
+                        feedback.innerHTML = ""; 
+                    } else {
+                        // WRONG COLOR: plays error noise, turns red temporarily, rejects color
+                        playWrongSound();
+                        const originalBg = this.style.backgroundColor || '#ffffff';
+                        this.style.backgroundColor = '#feb2b2'; 
+                        feedback.className = 'error';
+                        feedback.innerHTML = '❌ Wrong color for this stripe! Try again.';
+                        
+                        setTimeout(() => {
+                            this.style.backgroundColor = originalBg;
+                        }, 500);
+                    }
+                }
+            });
+        });
+
+        // Setup dropping images in the middle zone
+        const centerZone = document.getElementById('centerZone');
+        centerZone.addEventListener('dragover', function(e) {
+            if (draggedElement && draggedElement.getAttribute('data-type') === 'emblem') {
+                e.preventDefault();
+            }
+        });
+
+        centerZone.addEventListener('drop', function(e) {
+            e.preventDefault();
+            if (draggedElement && draggedElement.getAttribute('data-type') === 'emblem') {
+                const emblemId = draggedElement.getAttribute('data-id');
+                const imgSrc = draggedElement.getAttribute('src');
+                
+                if (emblemId === 'correct') {
+                    // Correct Picture Matched
+                    centerZone.innerHTML = `<img src="${imgSrc}" data-id="${emblemId}" alt="Selected Picture">`;
+                    feedback.innerHTML = "";
+                } else {
+                    // WRONG PICTURE: plays error noise, turns red temporarily, rejects placement
+                    playWrongSound();
+                    centerZone.style.backgroundColor = '#feb2b2';
+                    feedback.className = 'error';
+                    feedback.innerHTML = '❌ Wrong picture choice! Try another wheel.';
+                    
+                    setTimeout(() => {
+                        centerZone.style.backgroundColor = 'transparent';
+                    }, 500);
+                }
+            }
+        });
+
+        // Final Verification Button
+        function checkAnswers() {
+            const s1 = document.getElementById('stripe1').getAttribute('data-current-color');
+            const s2 = document.getElementById('stripe2').getAttribute('data-current-color');
+            const s3 = document.getElementById('stripe3').getAttribute('data-current-color');
+            
+            const placedEmblemImg = centerZone.querySelector('img');
+            const emblemId = placedEmblemImg ? placedEmblemImg.getAttribute('data-id') : null;
+
+            if (s1 && s2 && s3 && emblemId === 'correct') {
+                feedback.className = 'success';
+                feedback.innerHTML = '🎉 Perfect! You successfully built the Flag of India! 🇮🇳';
+            } else {
+                playWrongSound();
+                feedback.className = 'error';
+                feedback.innerHTML = '❌ The flag is not finished yet. Finish matching all sections!';
+            }
+        }
+
+        // Reset game board
+        function resetGame() {
+            stripes.forEach(stripe => {
+                stripe.style.backgroundColor = '#ffffff';
+                stripe.removeAttribute('data-current-color');
+            });
+            
+            centerZone.innerHTML = '';
+            centerZone.style.backgroundColor = 'transparent';
+            
+            feedback.innerHTML = '';
+            feedback.className = '';
+        }
+    </script>
+</body>
+</html>
